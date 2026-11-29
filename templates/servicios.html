@@ -25,40 +25,36 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="formTruco" method="POST" action="">
-          <div class="mb-3">
-            <label for="id_servicio" class="form-label">ID del servicio</label>
-            <input type="int" class="form-servicio" id="id_servicio" name="id_servicio" required>
-          </div>
+        <form id="formServicio" method="POST" action="{{ url_for('aServicio') }}">
           <div class="mb-3">
             <label for="id_usuario" class="form-label">ID del usuario</label>
-            <input type="int" class="form-servicio" id="id_usuario" name="id_usuario" maxlength="" required>
+            <input type="number" min="1" class="form-control" id="id_usuario" name="id_usuario" required>
           </div>
           <div class="mb-3">
             <label for="id_pedido" class="form-label">ID del pedido</label>
-            <input type="int" class="form-servicio" id="id_pedido" name="id_pedido" maxlength="" required>
+            <input type="number" min="1" class="form-control" id="id_pedido" name="id_pedido" required>
           </div>
           <div class="mb-3">
             <label for="tipo" class="form-label">Tipo de servicio</label>
-            <input type="varchar" class="form-servicio" id="tipo" name="tipo" maxlength="50" required>
+            <input type="text" class="form-control" id="tipo" name="tipo" maxlength="50" required>
           </div>
           <div class="mb-3">
             <label for="especificaciones" class="form-label">Especificaciones del servicio</label>
-            <input type="text" class="form-servicio" id="especificaciones" name="especificaciones" maxlength="" required>
+            <textarea class="form-control" id="especificaciones" name="especificaciones" rows="3" required></textarea>
           </div>
           <div class="mb-3">
             <label for="estatus" class="form-label">Estatus del servicio</label>
-            <input type="varchar" class="form-servicio" id="estatus" name="estatus" maxlength="50" required>
+            <input type="text" class="form-control" id="estatus" name="estatus" maxlength="50" required>
           </div>
           <div class="mb-3">
-            <label for="imagen" class="form-label">Imagen (ruta o URL)</label>
-            <input type="text" class="form-control" id="imagen" name="imagen" maxlength="250" required>
+            <label for="imagen" class="form-label">Imagen (nombre del archivo en static/IMG)</label>
+            <input type="text" class="form-control" id="imagen" name="imagen" maxlength="20" required>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" form="formTruco">Save changes</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" form="formServicio">Guardar cambios</button>
       </div>
     </div>
   </div>

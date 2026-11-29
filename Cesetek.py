@@ -141,6 +141,33 @@ def sServicio():
         return redirect(url_for('home'))   
 
 
+@CesetekApp.route('/aServicio', methods=['POST'])
+@login_required
+def aServicio():
+    if current_user.perfil != 'A':
+        flash('No tiene permisos para realizar esta acción')
+        return redirect(url_for('home'))
+    id_usuario = request.form['id_usuario']
+    id_pedido = request.form['id_pedido']
+    tipo = request.form['tipo']
+    especificaciones = request.form['especificaciones']
+    estatus = request.form['estatus']
+    imagen = request.form['imagen']
+    try:
+        regServicio = db.connection.cursor()
+        regServicio.execute(
+            "INSERT INTO servicio (id_usuario, id_pedido, tipo, especificaciones, estatus, imagen) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (id_usuario, id_pedido, tipo, especificaciones, estatus, imagen))
+        db.connection.commit()
+        regServicio.close()
+        flash('Servicio registrado correctamente')
+    except Exception as e:
+        db.connection.rollback()
+        flash('No se pudo registrar el servicio: verifica que el usuario y el pedido existan')
+    return redirect(url_for('sServicio'))
+
+
 @CesetekApp.route('/dUsuario/<int:id>', methods=['GET', 'POST' ])
 @login_required
 def dUsuario(id):
