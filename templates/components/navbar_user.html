@@ -29,12 +29,12 @@
 
     <div class="nav-auth">
       <a class="btn btn-ghost" type="button">
-        <i class="fa-solid fa-right-to-bracket"></i> {{ current_user.nombre }}
+        <span class="nav-user-name" title="{{ current_user.nombre }}">{{ current_user.nombre }}</span>
       </a>
 
 
       <a class="btn btn-solid" type="button" href="{{ url_for('signout')}}">
-        <i class="fa-solid fa-user-plus"></i> cerrar sesión 
+        <i class="fa-solid fa-right-from-bracket"></i> cerrar sesión 
       </a>
     </div>
   </div>

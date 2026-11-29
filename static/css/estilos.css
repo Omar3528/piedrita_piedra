@@ -109,17 +109,19 @@ button{ font-family: inherit; cursor:pointer; }
   height: 64px;
 }
 .nav-container{
-  width:100%; max-width: var(--max-width); margin:0 auto;
+  width:100%; max-width: 1320px; margin:0 auto;  /* más ancho que el contenido para que quepa el menú de admin */
   padding: 0 1.5rem;
-  display:flex; align-items:center; gap:2rem;
+  display:flex; align-items:center; gap:1rem;
 }
-.logo{ display:flex; align-items:center; gap:.6rem; margin-right:auto; }
+.logo{ display:flex; align-items:center; gap:.6rem; margin-right:auto; flex-shrink:0; }
 .logo-mark{ height:38px; width:auto; display:block; }
 .logo-mark-sm{ height:34px; }
-.nav-links{ display:flex; gap: 1.8rem; }
+.nav-links{ display:flex; flex-wrap:nowrap; gap: 1.1rem; }
+.nav-links li{ flex-shrink:0; }
 .nav-links a{
   display:inline-flex; align-items:center; gap:.45rem;
-  font-size:.92rem; font-weight:500; color: var(--color-text-muted);
+  font-size:.88rem; font-weight:500; color: var(--color-text-muted);
+  white-space:nowrap;
   transition: color var(--transition-fast);
   position:relative;
 }
@@ -130,7 +132,8 @@ button{ font-family: inherit; cursor:pointer; }
 }
 .nav-links a:hover{ color: var(--color-text); }
 .nav-links a:hover::after{ width:100%; }
-.nav-auth{ display:flex; gap:.7rem; }
+.nav-auth{ display:flex; gap:.7rem; flex-shrink:0; }
+.nav-user-name{ display:inline-block; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 .nav-toggle{
   display:none; flex-direction:column; justify-content:center; gap:5px;
@@ -443,19 +446,50 @@ footer{
 .modal-switch a{ color: var(--color-accent); font-weight:600; }
 .modal-switch a:hover{ text-decoration: underline; }
 
-@media (max-width: 720px){
-  .nav-links, .nav-auth{ 
-    position:absolute; top: var(--nav-height); left:0; right:0;
-    background: rgba(15,18,22,.98);
-    flex-direction:column; padding: 1.5rem; gap:1.2rem;
-    border-bottom: 1px solid var(--color-border);
-    transform: translateY(-8px); opacity:0; pointer-events:none;
-    transition: var(--transition-fast);
+/* Menú colapsado (hamburguesa). Se activa antes que el resto del diseño móvil
+   porque el navbar de admin tiene más elementos y ya no cabe en una sola fila. */
+@media (max-width: 1300px){
+  .navbar, .navbar.scrolled{
+    height:auto; min-height: var(--nav-height);
+    max-height:100vh; overflow-y:auto;
+    background: rgba(20,23,28,.97);
+    border-bottom-color: var(--color-border);
   }
-  .nav-auth{ top: calc(var(--nav-height) + 190px); }
-  .nav-links.open, .nav-auth.open{ transform:none; opacity:1; pointer-events:auto; }
+  .nav-container{ flex-wrap:wrap; padding-top:.6rem; padding-bottom:.6rem; }
   .nav-toggle{ display:flex; }
+  .nav-links, .nav-auth{
+    display:none; flex-basis:100%;
+    flex-direction:column; align-items:flex-start;
+    gap:1.1rem; padding: 1.2rem 0 .4rem;
+  }
+  .nav-auth{ flex-direction:row; flex-wrap:wrap; padding: .4rem 0 1rem; }
+  .nav-links.open, .nav-auth.open{ display:flex; }
+  .nav-links .dropdown-menu{ position:static; float:none; margin-top:.6rem; }
+  .nav-user-name{ max-width:220px; }
+}
+
+@media (max-width: 720px){
   .card-grid, .card-grid-3{ grid-template-columns: 1fr; }
   .footer-grid{ grid-template-columns: 1fr; }
   .footer-bottom{ flex-direction:column; gap:1rem; text-align:center; }
+}
+
+/* =========================== CATÁLOGO (servicios.html) =========================== */
+.catalogo{
+  max-width: var(--max-width);
+  margin: 0 auto;
+  /* deja libre el navbar fijo para que no tape el título */
+  padding: calc(var(--nav-height) + 2.5rem) 1.5rem 3rem;
+}
+.catalogo-head{
+  display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;
+}
+.catalogo-head h2{ margin:0; }
+.catalogo .card{ padding:1.2rem; color: var(--color-text); } /* Bootstrap fuerza texto oscuro en .card */
+.catalogo .card-img-top{ width:100%; aspect-ratio:4/3; object-fit:cover; border-radius: var(--radius-sm); }
+.catalogo .card-body{ padding: 1.1rem 0 0; }
+.card-id{
+  display:block; margin-bottom:.4rem;
+  font-family: var(--font-mono); font-size:.78rem; color: var(--color-accent);
 }

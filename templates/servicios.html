@@ -2,10 +2,11 @@
 {% block titulo %} Cesetek — Control de Accesos, Cómputo y Personalización {% endblock %}
 {% block contenido %}
 
-<div class="container" id="catalogo">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 60px;">
+{% set es_admin = current_user.is_authenticated and current_user.perfil == 'A' %}
+<div class="catalogo" id="catalogo">
+<div class="catalogo-head">
 <h2>Catálogo de servicios</h2>
-{% if current_user.is_authenticated and current_user.perfil == 'A' %}
+{% if es_admin %}
 <!-- Button trigger modal (solo administrador) -->
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
     <i class="fa-solid fa-plus fa-xl" style="color: rgb(41, 89, 173);"></i>
@@ -14,7 +15,7 @@
 {% endif %}
 </div>
 
-{% if current_user.is_authenticated and current_user.perfil == 'A' %}
+{% if es_admin %}
 <!-- Modal -->
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
@@ -26,20 +27,28 @@
       <div class="modal-body">
         <form id="formTruco" method="POST" action="">
           <div class="mb-3">
-            <label for="id_truco" class="form-label">ID del servicio</label>
-            <input type="number" class="form-control" id="id_truco" name="id_truco" required>
+            <label for="id_servicio" class="form-label">ID del servicio</label>
+            <input type="int" class="form-servicio" id="id_servicio" name="id_servicio" required>
           </div>
           <div class="mb-3">
-            <label for="titulo" class="form-label">Tipo de servicio</label>
-            <input type="text" class="form-control" id="titulo" name="titulo" maxlength="100" required>
+            <label for="id_usuario" class="form-label">ID del usuario</label>
+            <input type="int" class="form-servicio" id="id_usuario" name="id_usuario" maxlength="" required>
           </div>
           <div class="mb-3">
-            <label for="tipo" class="form-label">Especificaciones del servicio</label>
-            <input type="text" class="form-control" id="tipo" name="tipo" maxlength="50" required>
+            <label for="id_pedido" class="form-label">ID del pedido</label>
+            <input type="int" class="form-servicio" id="id_pedido" name="id_pedido" maxlength="" required>
           </div>
           <div class="mb-3">
-            <label for="planeta" class="form-label">Estatus del servicio</label>
-            <input type="text" class="form-control" id="planeta" name="planeta" maxlength="100" required>
+            <label for="tipo" class="form-label">Tipo de servicio</label>
+            <input type="varchar" class="form-servicio" id="tipo" name="tipo" maxlength="50" required>
+          </div>
+          <div class="mb-3">
+            <label for="especificaciones" class="form-label">Especificaciones del servicio</label>
+            <input type="text" class="form-servicio" id="especificaciones" name="especificaciones" maxlength="" required>
+          </div>
+          <div class="mb-3">
+            <label for="estatus" class="form-label">Estatus del servicio</label>
+            <input type="varchar" class="form-servicio" id="estatus" name="estatus" maxlength="50" required>
           </div>
           <div class="mb-3">
             <label for="imagen" class="form-label">Imagen (ruta o URL)</label>
@@ -57,13 +66,14 @@
 
 {% endif %}
 
-<div class="row row-cols-1 row-cols-md-3 g-4 mt-1">
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
   {% for s in servicios %}
   <div class="col">
     <div class="card h-100">
-      <img src="{{ url_for('static', filename='IMG/' ~ s[6]) }}" class="card-img-top" alt="{{ s[3] }}" loading="lazy">
+      <img src="{{ url_for('static', filename='IMG/' ~ s[6]) }}" class="card-img-top" alt="{{ s[3] if current_user.is_authenticated else 'Imagen del servicio' }}" loading="lazy">
       <div class="card-body">
-        <h5 class="card-title">{{ s[3] }}</h5>
+        {% if es_admin %}<span class="card-id">ID #{{ s[0] }}</span>{% endif %}
+        {% if current_user.is_authenticated %}<h3 class="card-title">{{ s[3] }}</h3>{% endif %}
         <p class="card-text">{{ s[4] }}</p>
         <span class="badge text-bg-secondary">{{ s[5] }}</span>
       </div>
