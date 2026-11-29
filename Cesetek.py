@@ -118,6 +118,15 @@ def uUsuario():
 
     else:
         return redirect(url_for('home'))
+@CesetekApp.route('/catalogo')
+@login_required
+def catalogo():
+    selServicio = db.connection.cursor()
+    selServicio.execute("SELECT * FROM servicio")
+    s = selServicio.fetchall()
+    selServicio.close()
+    return render_template('servicios.html', servicios=s)
+
 @CesetekApp.route('/sServicio', methods=['GET', 'POST'])
 @login_required
 def sServicio():
