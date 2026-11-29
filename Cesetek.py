@@ -126,7 +126,7 @@ def sServicio():
         selectServicio.execute("SELECT * FROM servicio")
         s = selectServicio.fetchall()
         selectServicio.close()
-        return render_template('servicios.html', trucos=t)
+        return render_template('servicios.html', servicios=s)
     else:
         flash('No tiene permisos para acceder a esta página')
         return redirect(url_for('home'))   
