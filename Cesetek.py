@@ -53,7 +53,7 @@ def signin():
             flash('Usuario inexistente')
             return redirect(url_for('home'))
     else:
-        render_template('home.html')
+        return render_template('home.html')
 
 @CesetekApp.route('/signout', methods=['GET', 'POST'])
 def signout():
@@ -146,6 +146,8 @@ def sServicio():
         s = selectServicio.fetchall()
         selectServicio.close()
         return render_template('admin.html', servicios=s)
+    else:
+            return redirect(url_for('home'))
    
 
 #para que el catalogo lo vean usuarios no admins porque me parecio más logico y no sabia como añadir esta función en sServicio    
@@ -158,32 +160,32 @@ def catalogo():
     selServicio.close()
     return render_template('servicios.html', servicios=s)
 
-#guardar registros nuevos de usuarios, no se como hacer que guarde imágen externamente desde la página siendo admin
-@CesetekApp.route('/aServicio', methods=['POST'])
+#guardar registros nuevos de servicios, no se como hacer que guarde imágen externamente desde la página siendo admin
+@CesetekApp.route('/aServicio', methods=['GET', 'POST'])
 @login_required
 def aServicio():
-    if current_user.perfil != 'A':
-        flash('No tiene permisos para realizar esta acción')
-        return redirect(url_for('home'))
-    id_usuario = request.form['id_usuario']
-    id_pedido = request.form['id_pedido']
-    tipo = request.form['tipo']
-    especificaciones = request.form['especificaciones']
-    estatus = request.form['estatus']
-    imagen = request.form['imagen']
-    try:
+    if request.method == 'POST' and current_user.perfil == 'A':
+        id_usuario = request.form['id_usuario']
+        id_pedido = request.form['id_pedido']
+        tipo = request.form['tipo']
+        especificaciones = request.form['especificaciones']
+        estatus = request.form['estatus']
+        imagen = request.form['imagen']
+
         regServicio = db.connection.cursor()
         regServicio.execute(
             "INSERT INTO servicio (id_usuario, id_pedido, tipo, especificaciones, estatus, imagen) "
             "VALUES (%s, %s, %s, %s, %s, %s)",
-            (id_usuario, id_pedido, tipo, especificaciones, estatus, imagen))
+            (id_usuario, id_pedido, tipo, especificaciones, estatus, imagen)
+        )
         db.connection.commit()
         regServicio.close()
+
         flash('Servicio registrado correctamente')
-    except Exception as e:
-        db.connection.rollback()
-        flash('No se pudo registrar el servicio: verifica que el usuario y el pedido existan')
-    return redirect(url_for('sServicios'))
+        return redirect(url_for('sServicio'))
+    else:
+        flash('El servicio no se ha registrado')
+        return redirect(url_for('home'))
 
 #editar registros de algún servicio
 @CesetekApp.route('/uServicio/<int:id>', methods=['POST'])
@@ -209,7 +211,8 @@ def dServicio(id):
         return redirect(url_for('home'))
     cur = db.connection.cursor()
     cur.execute("DELETE FROM servicio WHERE id_servicio=%s", (id,))
-    db.connection.commit(); cur.close()
+    db.connection.commit()
+    cur.close()
     flash('Servicio eliminado')
     return redirect(url_for('sServicio'))
 
