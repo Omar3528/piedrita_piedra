@@ -48,10 +48,10 @@ def signin():
                     return redirect(url_for('home_user'))
             else: 
                 flash('Contraseña incorrecta')
-                redirect(url_for ('home'))
+                return redirect(url_for ('home'))
         else:
             flash('Usuario inexistente')
-            redirect(url_for('home'))
+            return redirect(url_for('home'))
     else:
         render_template('home.html')
 
@@ -61,10 +61,12 @@ def signout():
     return redirect(url_for('home'))
 
 @CesetekApp.route('/home_admin', methods=['GET', 'POST'])
+@login_required
 def home_admin():
     return render_template('admin.html')
 
 @CesetekApp.route('/home_user', methods=['GET', 'POST'])
+@login_required
 def home_user():
     selServicio = db.connection.cursor()
     selServicio.execute("SELECT * FROM servicio")
@@ -84,6 +86,7 @@ def sUsuario():
         flash('No tiene permisos para acceder a esta página')
         return redirect(url_for('home'))
 
+#añadir usuarios siendo admin desde el menú de admin
 @CesetekApp.route('/iUsuario', methods=['GET', 'POST' ])
 @login_required
 def iUsuario():
@@ -102,9 +105,10 @@ def iUsuario():
     else:
         return redirect(url_for('home'))
 
+#editar usuarios siendo admin
 @CesetekApp.route('/uUsuario/<int:id>', methods=['GET', 'POST' ])
 @login_required
-def uUsuario():
+def uUsuario(id):
     if request.method == 'POST' and current_user.perfil == 'A':
         nombre = request.form['nombre']
         correo = request.form['correo']
@@ -118,14 +122,20 @@ def uUsuario():
 
     else:
         return redirect(url_for('home'))
-@CesetekApp.route('/catalogo')
-def catalogo():
-    # Catálogo público: lo ve cualquier visitante al presionar "Ver catálogo"
-    selServicio = db.connection.cursor()
-    selServicio.execute("SELECT * FROM servicio")
-    s = selServicio.fetchall()
-    selServicio.close()
-    return render_template('servicios.html', servicios=s)
+
+#borrar usuarios siendo admins
+@CesetekApp.route('/dUsuario/<int:id>', methods=['GET', 'POST' ])
+@login_required
+def dUsuario(id):
+      if request.method == 'POST' and current_user.perfil == 'A':
+         delUsuario = db.connection.cursor()
+         delUsuario.execute("DELETE FROM usuario WHERE id=%s", (id,))        
+         db.connection.commit()
+         delUsuario.close()
+         flash('usuario eliminado correctamente')
+         return redirect(url_for('sUsuario'))
+      else:
+          return redirect(url_for('home'))          
 
 @CesetekApp.route('/sServicio', methods=['GET', 'POST'])
 @login_required
@@ -135,12 +145,20 @@ def sServicio():
         selectServicio.execute("SELECT * FROM servicio")
         s = selectServicio.fetchall()
         selectServicio.close()
-        return render_template('servicios.html', servicios=s)
-    else:
-        flash('No tiene permisos para acceder a esta página')
-        return redirect(url_for('home'))   
+        return render_template('admin.html', servicios=s)
+   
 
+#para que el catalogo lo vean usuarios no admins porque me parecio más logico y no sabia como añadir esta función en sServicio    
+@CesetekApp.route('/catalogo')
+def catalogo():
+    # Catálogo público: lo ve cualquier visitante al presionar "Ver catálogo"
+    selServicio = db.connection.cursor()
+    selServicio.execute("SELECT * FROM servicio")
+    s = selServicio.fetchall()
+    selServicio.close()
+    return render_template('servicios.html', servicios=s)
 
+#guardar registros nuevos de usuarios, no se como hacer que guarde imágen externamente desde la página siendo admin
 @CesetekApp.route('/aServicio', methods=['POST'])
 @login_required
 def aServicio():
@@ -165,25 +183,35 @@ def aServicio():
     except Exception as e:
         db.connection.rollback()
         flash('No se pudo registrar el servicio: verifica que el usuario y el pedido existan')
+    return redirect(url_for('sServicios'))
+
+#editar registros de algún servicio
+@CesetekApp.route('/uServicio/<int:id>', methods=['POST'])
+@login_required
+def uServicio(id):
+    if current_user.perfil != 'A':
+        return redirect(url_for('home'))
+    cur = db.connection.cursor()
+    cur.execute("UPDATE servicio SET id_usuario=%s, id_pedido=%s, tipo=%s, "
+                "especificaciones=%s, estatus=%s, imagen=%s WHERE id_servicio=%s",
+                (request.form['id_usuario'], request.form['id_pedido'], request.form['tipo'],
+                 request.form['especificaciones'], request.form['estatus'],
+                 request.form['imagen'], id))
+    db.connection.commit(); cur.close()
+    flash('Servicio actualizado')
     return redirect(url_for('sServicio'))
 
-
-@CesetekApp.route('/dUsuario/<int:id>', methods=['GET', 'POST' ])
+#eliminar registros de servicios
+@CesetekApp.route('/dServicio/<int:id>', methods=['POST'])
 @login_required
-def dUsuario(id):
-      if request.method == 'POST' and current_user.perfil == 'A':
-         delUsuario = db.connection.cursor()
-         delUsuario.execute("DELETE FROM usuario WHERE id=%s", (id,))        
-         db.connection.commit()
-         delUsuario.close()
-         flash('usuario eliminado correctamente')
-         return redirect(url_for('sUsuario'))
-      else:
-          return redirect(url_for('home'))          
-
-         
-        
-
+def dServicio(id):
+    if current_user.perfil != 'A':
+        return redirect(url_for('home'))
+    cur = db.connection.cursor()
+    cur.execute("DELETE FROM servicio WHERE id_servicio=%s", (id,))
+    db.connection.commit(); cur.close()
+    flash('Servicio eliminado')
+    return redirect(url_for('sServicio'))
 
 if __name__ == '__main__': 
     CesetekApp.run(debug=True, port=6767)

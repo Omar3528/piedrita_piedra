@@ -4,22 +4,28 @@
 
 
 <!-- Modal -->
-<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
+<div class="modal fade" id="modalAnadir" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <form action="{{ url_for('iUsuario') }}" method="post">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">Añadir usuario</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        ...
+        <input type="text" name="nombre" class="form-control mb-2" placeholder="Nombre" required>
+        <input type="email" name="correo" class="form-control mb-2" placeholder="Correo" required>
+        <input type="password" name="clave" class="form-control mb-2" placeholder="Contraseña" required>
+        <select name="perfil" class="form-select">
+          <option value="U">Usuario</option>
+          <option value="A">Administrador</option>
+        </select>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
       </div>
-    </div>
-  </div>
+    </form>
+  </div></div>
 </div>
 <section class="section">
   <div class="container">
@@ -32,9 +38,10 @@
           <th scope="col">contraseña</th>
           <th scope="col">perfil</th>
           <th scope="col" colspan="2">
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+            <!-- boton añadir usuario-->
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAnadir">
               <i class="fa-solid fa-user-plus fa-2xl"></i>
-            </button>
+            </button>          
           </th>
         </tr>
       </thead>
@@ -48,13 +55,37 @@
           <td>{{u[4]}}</td>
           <td>
             <!-- boton de editar registro-->
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-            <i class="fa-solid fa-pen-to-square fa-xl" style="color: rgb(255, 255, 255);"></i>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalEditar{{u[0]}}">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+
+              <div class="modal fade" id="modalEditar{{u[0]}}" tabindex="-1">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                  <form action="{{ url_for('uUsuario', id=u[0]) }}" method="post">
+                    <div class="modal-body">
+                      <input type="text" name="nombre" class="form-control mb-2" value="{{u[1]}}" required>
+                      <input type="email" name="correo" class="form-control mb-2" value="{{u[2]}}" required>
+                      <select name="perfil" class="form-select">
+                        <option value="U" {% if u[4]=='U' %}selected{% endif %}>Usuario</option>
+                        <option value="A" {% if u[4]=='A' %}selected{% endif %}>Administrador</option>
+                      </select>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                      <button type="submit" class="btn btn-primary">Actualizar</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              </div>          
           </td>
           <td>
             <!-- boton de eliminar registro-->
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-           <i class="fa-solid fa-trash fa-xl" style="color: rgb(255, 255, 255);"></i>
+            <form action="{{ url_for('dUsuario', id=u[0]) }}" method="post" onsubmit="return confirm('¿Eliminar a {{u[1]}}?');">
+              <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
           </td>
         </tr>
         {% endfor %}

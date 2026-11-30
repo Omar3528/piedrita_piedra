@@ -2,65 +2,10 @@
 {% block titulo %} Cesetek — Control de Accesos, Cómputo y Personalización {% endblock %}
 {% block contenido %}
 
-{% set es_admin = current_user.is_authenticated and current_user.perfil == 'A' %}
 <div class="catalogo" id="catalogo">
 <div class="catalogo-head">
 <h2>Catálogo de servicios</h2>
-{% if es_admin %}
-<!-- Button trigger modal (solo administrador) -->
-<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-    <i class="fa-solid fa-plus fa-xl" style="color: rgb(255, 255, 255);"></i>
-    Nuevo servicio
-</button>
-{% endif %}
 </div>
-
-{% if es_admin %}
-<!-- Modal -->
-<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Nuevo servicio</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="formServicio" method="POST" action="{{ url_for('aServicio') }}">
-          <div class="mb-3">
-            <label for="id_usuario" class="form-label">ID del usuario</label>
-            <input type="number" min="1" class="form-control" id="id_usuario" name="id_usuario" required>
-          </div>
-          <div class="mb-3">
-            <label for="id_pedido" class="form-label">ID del pedido</label>
-            <input type="number" min="1" class="form-control" id="id_pedido" name="id_pedido" required>
-          </div>
-          <div class="mb-3">
-            <label for="tipo" class="form-label">Tipo de servicio</label>
-            <input type="text" class="form-control" id="tipo" name="tipo" maxlength="50" required>
-          </div>
-          <div class="mb-3">
-            <label for="especificaciones" class="form-label">Especificaciones del servicio</label>
-            <textarea class="form-control" id="especificaciones" name="especificaciones" rows="3" required></textarea>
-          </div>
-          <div class="mb-3">
-            <label for="estatus" class="form-label">Estatus del servicio</label>
-            <input type="text" class="form-control" id="estatus" name="estatus" maxlength="50" required>
-          </div>
-          <div class="mb-3">
-            <label for="imagen" class="form-label">Imagen (nombre del archivo en static/IMG)</label>
-            <input type="text" class="form-control" id="imagen" name="imagen" maxlength="20" required>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button type="submit" class="btn btn-primary" form="formServicio">Guardar cambios</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-{% endif %}
 
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
   {% for s in servicios %}
@@ -68,8 +13,7 @@
     <div class="card h-100">
       <img src="/static/IMG/{{s[6]}}" class="card-img-top" alt="{{ s[3] if current_user.is_authenticated else 'Imagen del servicio' }}" loading="fast">
       <div class="card-body">
-        {% if es_admin %}<span class="card-id">ID #{{ s[0] }}</span>{% endif %}
-        {% if current_user.is_authenticated %}<h3 class="card-title">{{ s[3] }}</h3>{% endif %}
+        <h3 class="card-title">{{ s[3] }}</h3>
         <p class="card-text">{{ s[4] }}</p>
         <span class="badge text-bg-secondary">{{ s[5] }}</span>
       </div>
