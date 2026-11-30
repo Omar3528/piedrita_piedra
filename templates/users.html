@@ -46,8 +46,16 @@
           <td>{{u[2]}}</td>
           <td>{{u[3] | truncate(20)}}</td>
           <td>{{u[4]}}</td>
-          <td>boton eliminar</td>
-          <td>boton editar</td>
+          <td>
+            <!-- boton de editar registro-->
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+            <i class="fa-solid fa-pen-to-square fa-xl" style="color: rgb(255, 255, 255);"></i>
+          </td>
+          <td>
+            <!-- boton de eliminar registro-->
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+           <i class="fa-solid fa-trash fa-xl" style="color: rgb(255, 255, 255);"></i>
+          </td>
         </tr>
         {% endfor %}
       </tbody>

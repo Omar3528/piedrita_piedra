@@ -94,7 +94,7 @@ def iUsuario():
         claveCifrada = generate_password_hash(clave)
         perfil = request.form['perfil']
         regUsuario = db.connection.cursor()
-        regUsuario.execute("INSERT INTO usuario (nombre, correo, clave, perfil) VALUES (%s, %s, %s, %s)", (nombre, correo, claveCifrada,))
+        regUsuario.execute("INSERT INTO usuario (nombre, correo, clave, perfil) VALUES (%s, %s, %s, %s)", (nombre, correo, claveCifrada, perfil))
         db.connection.commit()
         regUsuario.close()
         flash ('Usuario registrado correctamente') 
@@ -110,11 +110,11 @@ def uUsuario():
         correo = request.form['correo']
         perfil = request.form['perfil']
         actUsuario = db.connection.cursor()
-        actUsuario.execute("UPDATE usuario SET nombre=%s, correo=%s, perfil=%s Where id=%s")
+        actUsuario.execute("UPDATE usuario SET nombre=%s, correo=%s, perfil=%s Where id=%s", (nombre, correo, perfil, id))
         db.connection.commit()
         actUsuario.close()
         flash("Usuario actualizado exitosamente")
-        return redirect(url_for('susuario'))
+        return redirect(url_for('sUsuario'))
 
     else:
         return redirect(url_for('home'))
@@ -173,7 +173,7 @@ def aServicio():
 def dUsuario(id):
       if request.method == 'POST' and current_user.perfil == 'A':
          delUsuario = db.connection.cursor()
-         delUsuario.execute("DELETE FROM usuario WHERE id=%s", (id))        
+         delUsuario.execute("DELETE FROM usuario WHERE id=%s", (id,))        
          db.connection.commit()
          delUsuario.close()
          flash('usuario eliminado correctamente')

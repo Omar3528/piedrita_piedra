@@ -9,7 +9,7 @@
 {% if es_admin %}
 <!-- Button trigger modal (solo administrador) -->
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-    <i class="fa-solid fa-plus fa-xl" style="color: rgb(41, 89, 173);"></i>
+    <i class="fa-solid fa-plus fa-xl" style="color: rgb(255, 255, 255);"></i>
     Nuevo servicio
 </button>
 {% endif %}
@@ -66,7 +66,7 @@
   {% for s in servicios %}
   <div class="col">
     <div class="card h-100">
-      <img src="{{ url_for('static', filename='IMG/' ~ s[6]) }}" class="card-img-top" alt="{{ s[3] if current_user.is_authenticated else 'Imagen del servicio' }}" loading="lazy">
+      <img src="/static/IMG/{{s[6]}}" class="card-img-top" alt="{{ s[3] if current_user.is_authenticated else 'Imagen del servicio' }}" loading="fast">
       <div class="card-body">
         {% if es_admin %}<span class="card-id">ID #{{ s[0] }}</span>{% endif %}
         {% if current_user.is_authenticated %}<h3 class="card-title">{{ s[3] }}</h3>{% endif %}
