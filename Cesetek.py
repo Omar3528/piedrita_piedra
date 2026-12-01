@@ -81,6 +81,7 @@ def home_user():
     selServicio.close()
     return render_template('user.html', servicios=p)
 
+#mostrar usuarios siendo admins
 @CesetekApp.route('/sUsuario', methods=['GET', 'POST'])
 @login_required
 def sUsuario():
@@ -94,7 +95,7 @@ def sUsuario():
         flash('No tiene permisos para acceder a esta página')
         return redirect(url_for('home'))
 
-# añadir usuarios siendo admin desde el menú de admin
+# añadir usuarios siendo admins
 @CesetekApp.route('/iUsuario', methods=['GET', 'POST'])
 @login_required
 def iUsuario():
@@ -113,7 +114,7 @@ def iUsuario():
     else:
         return redirect(url_for('home'))
 
-# editar usuarios siendo admin
+# editar usuarios siendo admins
 @CesetekApp.route('/uUsuario/<int:id>', methods=['GET', 'POST'])
 @login_required
 def uUsuario(id):
@@ -144,6 +145,7 @@ def dUsuario(id):
     else:
         return redirect(url_for('home'))
 
+#mostrar servicios siendo admins
 @CesetekApp.route('/sServicio', methods=['GET', 'POST'])
 @login_required
 def sServicio():
@@ -156,7 +158,7 @@ def sServicio():
     else:
         return redirect(url_for('home'))
 
-# catálogo público: lo ve cualquier visitante al presionar "Ver catálogo"
+# un sServicio pero para no admins
 @CesetekApp.route('/catalogo')
 def catalogo():
     selServicio = db.connection.cursor()
@@ -165,7 +167,7 @@ def catalogo():
     selServicio.close()
     return render_template('servicios.html', servicios=s)
 
-# guardar registros nuevos de servicios
+# guardar servicios
 @CesetekApp.route('/aServicio', methods=['GET', 'POST'])
 @login_required
 def aServicio():
@@ -192,7 +194,7 @@ def aServicio():
         flash('El servicio no se ha registrado')
         return redirect(url_for('home'))
 
-# editar registros de algún servicio
+# editar servicios
 @CesetekApp.route('/uServicio/<int:id>', methods=['POST'])
 @login_required
 def uServicio(id):
@@ -209,7 +211,7 @@ def uServicio(id):
     flash('Servicio actualizado')
     return redirect(url_for('sServicio'))
 
-# eliminar registros de servicios
+# eliminar servicios
 @CesetekApp.route('/dServicio/<int:id>', methods=['POST'])
 @login_required
 def dServicio(id):
@@ -222,7 +224,7 @@ def dServicio(id):
     flash('Servicio eliminado')
     return redirect(url_for('sServicio'))
 
-# correo de bienvenida al crear cuenta
+#----enviar correo
 def enviar_bienvenida(nombre, correo):
     if not CesetekApp.config.get('MAIL_USERNAME') or not CesetekApp.config.get('MAIL_PASSWORD'):
         return
