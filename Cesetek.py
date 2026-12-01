@@ -1,15 +1,18 @@
-from flask import Flask, render_template, request, redirect,url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_mysqldb import MySQL
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
-from config import config 
+from config import config
 from werkzeug.security import generate_password_hash
 from models.entities.User import User
 from models.ModelUser import ModelUser
+from flask_mail import Mail, Message
+
 
 CesetekApp = Flask(__name__)
 CesetekApp.config.from_object(config['development'])
-db = MySQL (CesetekApp)
-adminUsuario = LoginManager (CesetekApp)
+db = MySQL(CesetekApp)
+adminUsuario = LoginManager(CesetekApp)
+mail = Mail(CesetekApp)
 
 @adminUsuario.user_loader
 def agregarUsuario(id):
@@ -19,7 +22,7 @@ def agregarUsuario(id):
 def home():
     return render_template('home.html')
 
-@CesetekApp.route('/signup', methods=['GET', 'POST' ])
+@CesetekApp.route('/signup', methods=['GET', 'POST'])
 def signup():
     if request.method == 'POST':
         nombre = request.form['nombre']
@@ -27,14 +30,18 @@ def signup():
         clave  = request.form['clave']
         claveCifrada = generate_password_hash(clave)
         regUsuario = db.connection.cursor()
-        regUsuario.execute("INSERT INTO usuario (nombre, correo, clave)" "VALUES (%s,%s,%s)", (nombre, correo, claveCifrada))
+        regUsuario.execute("INSERT INTO usuario (nombre, correo, clave) VALUES (%s, %s, %s)", (nombre, correo, claveCifrada))
         db.connection.commit()
         regUsuario.close()
+        try:
+            enviar_bienvenida(nombre, correo)
+        except Exception as e:
+            print(f"No se pudo enviar el correo: {e}")
         return redirect(url_for('home'))
     else:
         return render_template('home.html')
 
-@CesetekApp.route('/signin', methods = ['GET', 'POST'])
+@CesetekApp.route('/signin', methods=['GET', 'POST'])
 def signin():
     if request.method == 'POST':
         usuario = User(0, None, request.form['correo'], request.form['clave'], None)
@@ -46,9 +53,9 @@ def signin():
                     return redirect(url_for('home_admin'))
                 else:
                     return redirect(url_for('home_user'))
-            else: 
+            else:
                 flash('Contraseña incorrecta')
-                return redirect(url_for ('home'))
+                return redirect(url_for('home'))
         else:
             flash('Usuario inexistente')
             return redirect(url_for('home'))
@@ -70,7 +77,8 @@ def home_admin():
 def home_user():
     selServicio = db.connection.cursor()
     selServicio.execute("SELECT * FROM servicio")
-    p = selServicio.close()
+    p = selServicio.fetchall()
+    selServicio.close()
     return render_template('user.html', servicios=p)
 
 @CesetekApp.route('/sUsuario', methods=['GET', 'POST'])
@@ -86,8 +94,8 @@ def sUsuario():
         flash('No tiene permisos para acceder a esta página')
         return redirect(url_for('home'))
 
-#añadir usuarios siendo admin desde el menú de admin
-@CesetekApp.route('/iUsuario', methods=['GET', 'POST' ])
+# añadir usuarios siendo admin desde el menú de admin
+@CesetekApp.route('/iUsuario', methods=['GET', 'POST'])
 @login_required
 def iUsuario():
     if request.method == 'POST' and current_user.perfil == 'A':
@@ -100,13 +108,13 @@ def iUsuario():
         regUsuario.execute("INSERT INTO usuario (nombre, correo, clave, perfil) VALUES (%s, %s, %s, %s)", (nombre, correo, claveCifrada, perfil))
         db.connection.commit()
         regUsuario.close()
-        flash ('Usuario registrado correctamente') 
+        flash('Usuario registrado correctamente')
         return redirect(url_for('sUsuario'))
     else:
         return redirect(url_for('home'))
 
-#editar usuarios siendo admin
-@CesetekApp.route('/uUsuario/<int:id>', methods=['GET', 'POST' ])
+# editar usuarios siendo admin
+@CesetekApp.route('/uUsuario/<int:id>', methods=['GET', 'POST'])
 @login_required
 def uUsuario(id):
     if request.method == 'POST' and current_user.perfil == 'A':
@@ -114,28 +122,27 @@ def uUsuario(id):
         correo = request.form['correo']
         perfil = request.form['perfil']
         actUsuario = db.connection.cursor()
-        actUsuario.execute("UPDATE usuario SET nombre=%s, correo=%s, perfil=%s Where id=%s", (nombre, correo, perfil, id))
+        actUsuario.execute("UPDATE usuario SET nombre=%s, correo=%s, perfil=%s WHERE id=%s", (nombre, correo, perfil, id))
         db.connection.commit()
         actUsuario.close()
         flash("Usuario actualizado exitosamente")
         return redirect(url_for('sUsuario'))
-
     else:
         return redirect(url_for('home'))
 
-#borrar usuarios siendo admins
-@CesetekApp.route('/dUsuario/<int:id>', methods=['GET', 'POST' ])
+# borrar usuarios siendo admins
+@CesetekApp.route('/dUsuario/<int:id>', methods=['GET', 'POST'])
 @login_required
 def dUsuario(id):
-      if request.method == 'POST' and current_user.perfil == 'A':
-         delUsuario = db.connection.cursor()
-         delUsuario.execute("DELETE FROM usuario WHERE id=%s", (id,))        
-         db.connection.commit()
-         delUsuario.close()
-         flash('usuario eliminado correctamente')
-         return redirect(url_for('sUsuario'))
-      else:
-          return redirect(url_for('home'))          
+    if request.method == 'POST' and current_user.perfil == 'A':
+        delUsuario = db.connection.cursor()
+        delUsuario.execute("DELETE FROM usuario WHERE id=%s", (id,))
+        db.connection.commit()
+        delUsuario.close()
+        flash('Usuario eliminado correctamente')
+        return redirect(url_for('sUsuario'))
+    else:
+        return redirect(url_for('home'))
 
 @CesetekApp.route('/sServicio', methods=['GET', 'POST'])
 @login_required
@@ -147,20 +154,18 @@ def sServicio():
         selectServicio.close()
         return render_template('admin.html', servicios=s)
     else:
-            return redirect(url_for('home'))
-   
+        return redirect(url_for('home'))
 
-#para que el catalogo lo vean usuarios no admins porque me parecio más logico y no sabia como añadir esta función en sServicio    
+# catálogo público: lo ve cualquier visitante al presionar "Ver catálogo"
 @CesetekApp.route('/catalogo')
 def catalogo():
-    # Catálogo público: lo ve cualquier visitante al presionar "Ver catálogo"
     selServicio = db.connection.cursor()
     selServicio.execute("SELECT * FROM servicio")
     s = selServicio.fetchall()
     selServicio.close()
     return render_template('servicios.html', servicios=s)
 
-#guardar registros nuevos de servicios, no se como hacer que guarde imágen externamente desde la página siendo admin
+# guardar registros nuevos de servicios
 @CesetekApp.route('/aServicio', methods=['GET', 'POST'])
 @login_required
 def aServicio():
@@ -187,7 +192,7 @@ def aServicio():
         flash('El servicio no se ha registrado')
         return redirect(url_for('home'))
 
-#editar registros de algún servicio
+# editar registros de algún servicio
 @CesetekApp.route('/uServicio/<int:id>', methods=['POST'])
 @login_required
 def uServicio(id):
@@ -199,11 +204,12 @@ def uServicio(id):
                 (request.form['id_usuario'], request.form['id_pedido'], request.form['tipo'],
                  request.form['especificaciones'], request.form['estatus'],
                  request.form['imagen'], id))
-    db.connection.commit(); cur.close()
+    db.connection.commit()
+    cur.close()
     flash('Servicio actualizado')
     return redirect(url_for('sServicio'))
 
-#eliminar registros de servicios
+# eliminar registros de servicios
 @CesetekApp.route('/dServicio/<int:id>', methods=['POST'])
 @login_required
 def dServicio(id):
@@ -216,10 +222,19 @@ def dServicio(id):
     flash('Servicio eliminado')
     return redirect(url_for('sServicio'))
 
-if __name__ == '__main__': 
+# correo de bienvenida al crear cuenta
+def enviar_bienvenida(nombre, correo):
+    if not CesetekApp.config.get('MAIL_USERNAME') or not CesetekApp.config.get('MAIL_PASSWORD'):
+        return
+    msg = Message('¡Bienvenido a Cesetek!', recipients=[correo])
+    msg.body = f"Hola {nombre}, gracias por registrarte en Cesetek."
+    msg.html = f"""
+        <h2>¡Hola {nombre}!</h2>
+        <p>Gracias por registrarte en <b>Cesetek</b>.</p>
+        <p>Seguridad, tecnología y estilo, todo en un solo proveedor.</p>
+    """
+    mail.send(msg)
+
+
+if __name__ == '__main__':
     CesetekApp.run(debug=True, port=6767)
-
-
-
-
-

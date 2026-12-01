@@ -576,3 +576,54 @@ footer{
 @media (max-width: 1300px){
   .nav-links .dropdown-menu{ margin-top:.6rem; width:100%; }
 }
+
+/* =========================================================
+   TABLA DE USUARIOS (users.html) — mismo estilo que tarjetas/modales
+   ========================================================= */
+.container:has(> .table){ overflow-x:auto; }   /* en móvil la tabla se desplaza sin romper el layout */
+
+.table{
+  /* Bootstrap pinta la tabla con estas variables (blanco por defecto) */
+  --bs-table-bg: var(--color-surface);
+  --bs-table-color: var(--color-text);
+  --bs-table-border-color: var(--color-border);
+  --bs-table-striped-bg: transparent;
+  --bs-table-hover-bg: transparent;
+
+  width:100%; margin:0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  border-collapse: separate; border-spacing: 0;
+  overflow:hidden;
+  box-shadow: 0 20px 50px -30px rgba(0,0,0,.7);
+}
+.table > :not(caption) > * > *{
+  padding: .9rem 1.1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+}
+.table tbody tr:last-child > *{ border-bottom: 0; }
+
+/* Encabezado */
+.table thead > tr > *{
+  background: var(--color-bg-alt);
+  font-family: var(--font-mono);
+  font-size: .75rem; font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Filas */
+.table tbody td{ font-size: .92rem; }
+.table tbody th{                                  /* columna id */
+  font-family: var(--font-mono); font-size: .8rem; font-weight: 500;
+  color: var(--color-accent);
+}
+.table tbody tr{ transition: background var(--transition-fast); }
+.table tbody tr:hover > *{ background: rgba(63,169,160,.08); }
+
+/* Botones de la tabla: alineados y sin margen del <form> */
+.table td form{ margin:0; }
+.table .btn.btn-icon{ margin-left:auto; }

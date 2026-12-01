@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 {% block titulo %} Cesetek — Control de Accesos, Cómputo y Personalización {% endblock %}
 {% block contenido %}
+{% if servicios is defined %}
 
 <div class="catalogo" id="catalogo">
   <div class="catalogo-head">
@@ -120,10 +121,13 @@
       </div>
     </div>
     {% else %}
-    <p class="text-muted">Aún no hay servicios registrados.</p>
+    <p>Aún no hay servicios registrados.</p>
     {% endfor %}
   </div>
 </div>
+{% endif %}
+
+{% if servicios is not defined %}
 
   <!-- ============ HERO ============ -->
   <section class="hero" id="hero">
@@ -376,4 +380,5 @@
   </section>
 
 
+{% endif %}
 {% endblock %}
