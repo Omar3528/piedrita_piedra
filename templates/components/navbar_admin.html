@@ -21,11 +21,7 @@
     </button>
 
     <ul class="nav-links" id="navLinks">
-      <li><a href="#accesos"><i class="fa-solid fa-shield-halved"></i> Control de Accesos</a></li>
-      <li><a href="#computo"><i class="fa-solid fa-desktop"></i> Equipos de Cómputo</a></li>
-      <li><a href="#personalizacion"><i class="fa-solid fa-shirt"></i> Personalización</a></li>
-      <li><a href="#contacto"><i class="fa-solid fa-address-book"></i> Contacto</a></li>
-      <li class="nav-item dropdown">
+            <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
           operaciones
         </a>
@@ -39,7 +35,12 @@
           <li><a class="dropdown-item" href="{{ url_for('reporte_servicios') }}">
             <i class="fa-solid fa-file-pdf"></i> Reporte de servicios</a></li>      
           </ul>
+      </li>
 
+      <li><a href="#accesos"><i class="fa-solid fa-shield-halved"></i> Control de Accesos</a></li>
+      <li><a href="#computo"><i class="fa-solid fa-desktop"></i> Equipos de Cómputo</a></li>
+      <li><a href="#personalizacion"><i class="fa-solid fa-shirt"></i> Personalización</a></li>
+      <li><a href="#contacto"><i class="fa-solid fa-address-book"></i> Contacto</a></li>
           <div class="nav-auth">
       <a class="btn btn-ghost" type="button">
         <span class="nav-user-name" title="{{ current_user.nombre }}">{{ current_user.nombre }}</span>

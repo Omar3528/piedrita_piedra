@@ -118,12 +118,19 @@ def iUsuario():
         regUsuario.execute("INSERT INTO usuario (nombre, correo, clave, perfil) VALUES (%s, %s, %s, %s)", (nombre, correo, claveCifrada, perfil))
         db.connection.commit()
         regUsuario.close()
-        flash('Usuario registrado correctamente')
+        try:
+            enviar_bienvenida(nombre, correo)
+            flash('Usuario registrado correctamente y correo enviado')
+
+        except Exception as e:
+            print(f"No se pudo enviar el correo de bienvenida: {e}")
+            flash('Usuario registrado correctamente, pero no se pudo enviar el correo')
+
         return redirect(url_for('sUsuario'))
+
     else:
         return redirect(url_for('home'))
 
-# editar usuarios siendo admins
 @CesetekApp.route('/uUsuario/<int:id>', methods=['GET', 'POST'])
 @login_required
 def uUsuario(id):
@@ -140,7 +147,6 @@ def uUsuario(id):
     else:
         return redirect(url_for('home'))
 
-# borrar usuarios siendo admins
 @CesetekApp.route('/dUsuario/<int:id>', methods=['GET', 'POST'])
 @login_required
 def dUsuario(id):
@@ -154,7 +160,6 @@ def dUsuario(id):
     else:
         return redirect(url_for('home'))
 
-#mostrar servicios siendo admins
 @CesetekApp.route('/sServicio', methods=['GET', 'POST'])
 @login_required
 def sServicio():
@@ -167,7 +172,6 @@ def sServicio():
     else:
         return redirect(url_for('home'))
 
-# un sServicio pero para no admins
 @CesetekApp.route('/catalogo')
 def catalogo():
     selServicio = db.connection.cursor()
@@ -176,7 +180,6 @@ def catalogo():
     selServicio.close()
     return render_template('servicios.html', servicios=s)
 
-# guardar servicios
 @CesetekApp.route('/aServicio', methods=['GET', 'POST'])
 @login_required
 def aServicio():
@@ -203,7 +206,6 @@ def aServicio():
         flash('El servicio no se ha registrado')
         return redirect(url_for('home'))
 
-# editar servicios
 @CesetekApp.route('/uServicio/<int:id>', methods=['POST'])
 @login_required
 def uServicio(id):
@@ -220,7 +222,6 @@ def uServicio(id):
     flash('Servicio actualizado')
     return redirect(url_for('sServicio'))
 
-# eliminar servicios
 @CesetekApp.route('/dServicio/<int:id>', methods=['POST'])
 @login_required
 def dServicio(id):
@@ -233,7 +234,6 @@ def dServicio(id):
     flash('Servicio eliminado')
     return redirect(url_for('sServicio'))
 
-#----enviar correo
 def enviar_bienvenida(nombre, correo):
     if not CesetekApp.config.get('MAIL_USERNAME') or not CesetekApp.config.get('MAIL_PASSWORD'):
         return
@@ -246,7 +246,6 @@ def enviar_bienvenida(nombre, correo):
     """
     mail.send(msg)
 
-#-----el weasyprint
 def solo_admin(f):
     @wraps(f)
     @login_required
@@ -256,7 +255,6 @@ def solo_admin(f):
         return f(*args, **kwargs)
     return envoltura
 
-#---- datos generales como el diseño del pdf eso
 def datos_reporte(titulo, sql, columnas, ruta_pdf):
     cur = db.connection.cursor()
     cur.execute(sql)
@@ -292,32 +290,27 @@ def datos_servicios():
         ['ID', 'Usuario', 'Pedido', 'Tipo', 'Especificaciones', 'Estatus'],
         'reporte_servicios_pdf')
 
-#---- descargar reportes 
 def responder_pdf(datos, prefijo):
     html = render_template('reporte.html', pdf=True, **datos)
     nombre = f"{prefijo}_{datetime.now():%Y%m%d_%H%M}.pdf"
     descargar = request.args.get('descargar')
     return render_pdf(HTML(string=html), download_filename=nombre if descargar else None)
 
-# ---- reporte de los usaurios 
 @CesetekApp.route('/reporte/usuarios')
 @solo_admin
 def reporte_usuarios():
     return render_template('reporte.html', pdf=False, **datos_usuarios())
 
-#---- reporte de los usuarios pero en pdf, el otro se web
 @CesetekApp.route('/reporte/usuarios/pdf')
 @solo_admin
 def reporte_usuarios_pdf():
     return responder_pdf(datos_usuarios(), 'reporte_usuarios')
 
-# ---- reporte de lkos servicios
 @CesetekApp.route('/reporte/servicios')
 @solo_admin
 def reporte_servicios():
     return render_template('reporte.html', pdf=False, **datos_servicios())
 
-#---- igual que lo de usuarios 
 @CesetekApp.route('/reporte/servicios/pdf')
 @solo_admin
 def reporte_servicios_pdf():
