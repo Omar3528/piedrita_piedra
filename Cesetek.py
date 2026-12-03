@@ -6,6 +6,11 @@ from werkzeug.security import generate_password_hash
 from models.entities.User import User
 from models.ModelUser import ModelUser
 from flask_mail import Mail, Message
+from functools import wraps
+from datetime import datetime
+from flask import abort
+from flask_weasyprint import HTML, render_pdf
+
 
 
 CesetekApp = Flask(__name__)
@@ -237,6 +242,82 @@ def enviar_bienvenida(nombre, correo):
     """
     mail.send(msg)
 
+#-----el weasyprint
+def solo_admin(f):
+    @wraps(f)
+    @login_required
+    def envoltura(*args, **kwargs):
+        if current_user.perfil != 'A':
+            abort(403)
+        return f(*args, **kwargs)
+    return envoltura
+
+#---- datos generales como el diseño del pdf eso
+def datos_reporte(titulo, sql, columnas, ruta_pdf):
+    cur = db.connection.cursor()
+    cur.execute(sql)
+    registros = cur.fetchall()
+    cur.close()
+    return {
+        'proyecto': 'Cesetek',
+        'titulo': titulo,
+        'fecha': datetime.now().strftime('%d/%m/%Y %H:%M'),
+        'columnas': columnas,
+        'registros': registros,
+        'total': len(registros),
+        'ruta_pdf': ruta_pdf,
+    }
+
+
+def datos_usuarios():
+    return datos_reporte(
+        'Reporte de usuarios',
+        "SELECT id, nombre, correo, perfil FROM usuario ORDER BY nombre",
+        ['ID', 'Nombre', 'Correo', 'Perfil'],
+        'reporte_usuarios_pdf')
+
+def datos_servicios():
+    return datos_reporte(
+        'Reporte de servicios',
+        """SELECT s.id_servicio,
+                  COALESCE(u.nombre, 'Usuario eliminado'),
+                  s.id_pedido, s.tipo, s.especificaciones, s.estatus
+           FROM servicio s
+           LEFT JOIN usuario u ON u.id = s.id_usuario
+           ORDER BY s.id_servicio""",
+        ['ID', 'Usuario', 'Pedido', 'Tipo', 'Especificaciones', 'Estatus'],
+        'reporte_servicios_pdf')
+
+#---- descargar reportes 
+def responder_pdf(datos, prefijo):
+    html = render_template('reporte.html', pdf=True, **datos)
+    nombre = f"{prefijo}_{datetime.now():%Y%m%d_%H%M}.pdf"
+    descargar = request.args.get('descargar')
+    return render_pdf(HTML(string=html), download_filename=nombre if descargar else None)
+
+# ---- reporte de los usaurios 
+@CesetekApp.route('/reporte/usuarios')
+@solo_admin
+def reporte_usuarios():
+    return render_template('reporte.html', pdf=False, **datos_usuarios())
+
+#---- reporte de los usuarios pero en pdf, el otro se web
+@CesetekApp.route('/reporte/usuarios/pdf')
+@solo_admin
+def reporte_usuarios_pdf():
+    return responder_pdf(datos_usuarios(), 'reporte_usuarios')
+
+# ---- reporte de lkos servicios
+@CesetekApp.route('/reporte/servicios')
+@solo_admin
+def reporte_servicios():
+    return render_template('reporte.html', pdf=False, **datos_servicios())
+
+#---- igual que lo de usuarios 
+@CesetekApp.route('/reporte/servicios/pdf')
+@solo_admin
+def reporte_servicios_pdf():
+    return responder_pdf(datos_servicios(), 'reporte_servicios')
 
 if __name__ == '__main__':
     CesetekApp.run(debug=True, port=6767)

@@ -33,12 +33,14 @@
           <li><a class="dropdown-item" href="{{url_for('sUsuario')}}">usuarios</a></li>
           <li><a class="dropdown-item" href="{{url_for('sServicio')}}">Servicios</a></li>
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" href="#">aún no se que poner aquí 😭😭</a></li>
-        </ul>
-      </li>
-    </ul>
+          <li><h6 class="dropdown-header">Reportes</h6></li>
+          <li><a class="dropdown-item" href="{{ url_for('reporte_usuarios') }}">
+            <i class="fa-solid fa-file-pdf"></i> Reporte de usuarios</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('reporte_servicios') }}">
+            <i class="fa-solid fa-file-pdf"></i> Reporte de servicios</a></li>      
+          </ul>
 
-    <div class="nav-auth">
+          <div class="nav-auth">
       <a class="btn btn-ghost" type="button">
         <span class="nav-user-name" title="{{ current_user.nombre }}">{{ current_user.nombre }}</span>
       </a>
