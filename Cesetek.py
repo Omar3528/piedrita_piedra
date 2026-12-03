@@ -75,8 +75,12 @@ def signout():
 @CesetekApp.route('/home_admin', methods=['GET', 'POST'])
 @login_required
 def home_admin():
-    return render_template('admin.html')
-
+        if current_user.perfil == 'A':
+            return render_template('admin.html')
+        else:
+                flash('No tiene permisos para acceder a esta página')
+                return redirect(url_for('home'))
+        
 @CesetekApp.route('/home_user', methods=['GET', 'POST'])
 @login_required
 def home_user():
@@ -320,4 +324,4 @@ def reporte_servicios_pdf():
     return responder_pdf(datos_servicios(), 'reporte_servicios')
 
 if __name__ == '__main__':
-    CesetekApp.run(debug=True, port=6767)
+    CesetekApp.run(debug=True, port=6768)
